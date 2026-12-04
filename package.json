@@ -1,0 +1,12 @@
+{
+  "name": "polar-express",
+  "version": "1.0.0",
+  "description": "Полярный экспресс — игра на выживание",
+  "dependencies": {
+    "@capacitor/core": "^6.0.0",
+    "@capacitor/android": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}
