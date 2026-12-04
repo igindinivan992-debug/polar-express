@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Полярный экспресс</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <header id="top-bar">
+            <div class="stat">⛽<span id="res-fuel">35</span>л</div>
+            <div class="stat">🥫<span id="res-food">7</span></div>
+            <div class="stat">🔥<span id="res-heat">7</span></div>
+            <div class="stat">💊<span id="res-meds">3</span></div>
+            <div class="stat">🚬<span id="res-lux">2</span></div>
+            <div class="stat">👥<span id="crew-count">3</span></div>
+            <div class="stat">🤝<span id="respect-val">50</span>%</div>
+        </header>
+
+        <!-- ЭКРАН 0: ПРОЛОГ -->
+        <section id="screen-intro" class="screen">
+            <h2 id="intro-title">Месяц во тьме...</h2>
+            <img id="intro-img" class="intro-banner" src="img/intro_1.jpg" alt=""
+                 onload="this.style.display='block';"
+                 onerror="if(this.src.endsWith('.jpg')){this.src=this.src.replace('.jpg','.png');}else{this.style.display='none';}">
+            <div class="card">
+                <p id="intro-text" style="line-height: 1.5; font-size: 14px;"></p>
+            </div>
+            <button id="btn-intro-next" class="btn primary" style="margin-top: auto;">Далее</button>
+        </section>
+
+        <!-- ЭКРАН 1: ПОЕЗД -->
+        <main id="screen-train" class="screen active">
+            <div id="location-view">
+                <img id="location-bg" src="" alt=""
+                     onload="this.style.display='block';"
+                     onerror="if(this.src.endsWith('.jpg')){this.src=this.src.replace('.jpg','.png');}else{this.style.display='none';}">
+                <div class="location-overlay">
+                    <div id="location-header">
+                        <h2 id="loc-name">1. Север (Воркута)</h2>
+                        <span id="day-counter">День 1 (мин. 2) | Клиенты: 0/5</span>
+                    </div>
+                    <div id="price-ticker">Цены станции...</div>
+                    <div>
+                        <div class="wagons-row" id="train-wagons">
+                            <div class="wagon-card" id="w-loco">🚂 ТЭП70<br><b>100%</b></div>
+                            <div class="wagon-card" id="w-staff">🚃 Штабной<br><b>100%</b></div>
+                            <div class="wagon-card" id="w-pass">🚃 Плацкарт<br><b>100%</b></div>
+                            <div class="wagon-card" id="w-cargo">📦 Грузовой<br><b>Нет</b></div>
+                        </div>
+                        <div class="mila-bar">👧 Мила: <span id="mila-status">В купе</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="event-log">Поезд стоит на путях. Над землей висит черный диск, закрывший солнце.</div>
+
+            <div class="controls-grid">
+                <button id="btn-visitor" class="btn primary">👤 Клиент</button>
+                <button id="btn-team-talk" class="btn">🗣️ Экипаж</button>
+                <button id="btn-exp" class="btn">🧭 Вылазка</button>
+                <button id="btn-craft" class="btn">🛠️ Крафт</button>
+                <button id="btn-inv" class="btn">🎒 Трюм</button>
+                <button id="btn-rumors" class="btn">📜 Журнал (<span id="rumor-count">0</span>)</button>
+                <button id="btn-map" class="btn">🗺️ Карта / Путь</button>
+                <button id="btn-exit" class="btn">🚪 Выход / Сброс</button>
+            </div>
+        </main>
+
+        <!-- ЭКРАН 2: КАРТА -->
+        <section id="screen-map" class="screen">
+            <h2>Маршрут: Север — Сочи</h2>
+            <div id="route-list"></div>
+            <p id="travel-cost-hint" class="hint">Переезд: -22л топлива, -3 шт. тепла. Минимум 2 дня на станции.</p>
+            <button id="btn-travel" class="btn primary">🚂 Отправиться дальше</button>
+            <button class="btn back-train">⬅️ Назад в вагон</button>
+        </section>
+
+        <!-- ЭКРАН ПЕРЕЕЗДА И ПОЛОМОК В ПУТИ -->
+        <section id="screen-travel" class="screen">
+            <h2 id="travel-title">🚂 Состав в пути...</h2>
+            <img class="travel-banner" src="img/train_moving.jpg" alt=""
+                 onload="this.style.display='block';"
+                 onerror="if(this.src.endsWith('.jpg')){this.src=this.src.replace('.jpg','.png');}else{this.style.display='none';}">
+            <div class="card">
+                <p id="travel-status-text" style="line-height: 1.45;">Тепловоз рассекает снежную бурю...</p>
+            </div>
+            <div id="travel-choices" class="raid-options" style="display:none;"></div>
+        </section>
+
+        <!-- ЭКРАН 3: ДИАЛОГ -->
+        <section id="screen-dialogue" class="screen">
+            <div class="npc-box">
+                <img id="npc-img" class="npc-photo" src="" alt=""
+                     onload="this.style.display='block'; document.getElementById('npc-avatar').style.display='none';"
+                     onerror="if(this.src.endsWith('.png')){this.src=this.src.replace('.png','.jpg');}else{this.style.display='none'; document.getElementById('npc-avatar').style.display='flex';}">
+                <div id="npc-avatar" class="avatar">Торг</div>
+                <div>
+                    <h3 id="npc-name">Путник</h3>
+                    <p id="npc-text">...</p>
+                </div>
+            </div>
+
+            <div id="story-choices" class="raid-options" style="display:none;"></div>
+
+            <div id="trade-box">
+                <div class="trade-row">
+                    <span>Просит категорию:</span>
+                    <strong id="trade-want-name">Еда</strong>
+                </div>
+                <div class="trade-row">
+                    <span>Предлагает:</span>
+                    <strong id="trade-pay-name">Топливо</strong>
+                </div>
+                <div class="trade-row">
+                    <span>Условия сделки:</span>
+                    <span id="trade-rate">1 шт. = 6 л</span>
+                </div>
+                <div class="slider-box">
+                    <label>Отдать: <span id="trade-qty-val">1</span> шт.</label>
+                    <input type="range" id="trade-qty" min="1" max="5" value="1">
+                </div>
+                <div class="trade-result">
+                    Вы получите: <strong id="trade-receive">6 л</strong>
+                </div>
+            </div>
+
+            <div id="trade-buttons" class="controls-grid">
+                <button id="btn-accept-trade" class="btn primary">🤝 Принять</button>
+                <button id="btn-decline-trade" class="btn">❌ Отказать</button>
+            </div>
+        </section>
+        <!-- ЭКРАН 4: ВЫЛАЗКА (С ДВУХШАГОВЫМ ВЫБОРОМ РИСКА И ВСТРЕЧАМИ) -->
+        <section id="screen-expedition" class="screen">
+            <h2>🧭 Вылазка в темноту</h2>
+            <div id="exp-setup-box">
+                <div id="exp-spots-list" class="inv-list"></div>
+                <div class="card" style="margin-top:8px;">
+                    <div class="slider-box">
+                        <label>Отправить людей: <span id="exp-people-val">1</span> из <span id="exp-people-max">3</span></label>
+                        <input type="range" id="exp-people" min="1" max="3" value="1">
+                    </div>
+                    <p>Шанс успеха: <strong id="exp-chance">50%</strong></p>
+                </div>
+                <div class="controls-grid" style="margin-top:10px;">
+                    <button id="btn-start-exp" class="btn primary">🚀 Отправить</button>
+                    <button class="btn back-train">⬅️ Отмена</button>
+                </div>
+            </div>
+
+            <div id="exp-event-box" style="display:none; flex-direction:column; gap:10px; flex:1;">
+                <div class="card">
+                    <h3 id="exp-event-title" style="color:#58a6ff;">На месте вылазки</h3>
+                    <p id="exp-event-text" style="line-height:1.45; font-size:14px;"></p>
+                </div>
+                <div id="exp-event-choices" class="raid-options"></div>
+            </div>
+        </section>
+
+        <!-- ЭКРАН 5: НАПАДЕНИЕ -->
+        <section id="screen-raid" class="screen">
+            <h2 id="raid-title" class="danger">⚠️ НАПАДЕНИЕ!</h2>
+            <img class="event-banner" src="img/event_raid.jpg" alt=""
+                 onload="this.style.display='block';"
+                 onerror="if(this.src.endsWith('.jpg')){this.src=this.src.replace('.jpg','.png');}else{this.style.display='none';}">
+            <div class="card">
+                <p id="raid-desc">Описание угрозы</p>
+            </div>
+            <div class="raid-options">
+                <button id="raid-pay" class="btn">💰 Откупиться</button>
+                <button id="raid-fight" class="btn primary">🔫 Драться — Шанс <span id="raid-fight-chance">60%</span></button>
+                <button id="raid-hide" class="btn">🙈 Спрятаться (Уважение -15)</button>
+            </div>
+        </section>
+
+        <!-- ЭКРАН 6: КОНЕЦ ДНЯ -->
+        <section id="screen-daughter" class="screen">
+            <h2>🌙 Конец дня: Отдых в вагоне</h2>
+            <img id="rest-bg" class="event-banner" src="" alt=""
+                 onload="this.style.display='block';"
+                 onerror="if(this.src.endsWith('.jpg')){this.src=this.src.replace('.jpg','.png');}else{this.style.display='none';}">
+            <div class="npc-box">
+                <img class="npc-photo" src="img/npc_mila.png" alt=""
+                     onload="this.style.display='block'; document.getElementById('mila-avatar').style.display='none';"
+                     onerror="if(this.src.endsWith('.png')){this.src=this.src.replace('.png','.jpg');}else{this.style.display='none'; document.getElementById('mila-avatar').style.display='flex';}">
+                <div id="mila-avatar" class="avatar">Мила</div>
+                <div>
+                    <p id="mila-talk-text">Экипаж греется у буржуйки...</p>
+                    <p id="mila-sick-warn" class="danger"></p>
+                </div>
+            </div>
+            <div id="mila-choices" class="raid-options"></div>
+        </section>
+
+        <!-- ЭКРАН 7: НАГРАДА ЗА ЗАКАЗ -->
+        <section id="screen-reward" class="screen">
+            <h2>🎁 Заказ выполнен! Выберите награду</h2>
+            <div id="reward-list" class="inv-list"></div>
+        </section>
+
+        <!-- ЭКРАН 8: ИНВЕНТАРЬ -->
+        <section id="screen-inventory" class="screen">
+            <h2>Трюм, Вагоны и Команда</h2>
+            <div id="inventory-list" class="inv-list"></div>
+            <button class="btn back-train">⬅️ Назад в вагон</button>
+        </section>
+
+        <!-- ЭКРАН 9: КРАФТ -->
+        <section id="screen-craft" class="screen">
+            <h2>Верстак и Камбуз</h2>
+            <div id="craft-list" class="inv-list"></div>
+            <button class="btn back-train">⬅️ Назад в вагон</button>
+        </section>
+
+        <!-- ЭКРАН 10: ЖУРНАЛ -->
+        <section id="screen-rumors" class="screen">
+            <h2>Журнал слухов, зацепок и заказов</h2>
+            <div id="rumor-list" class="inv-list"></div>
+            <button class="btn back-train">⬅️ Назад в вагон</button>
+        </section>
+
+        <!-- ЭКРАН ФИНАЛА -->
+        <section id="screen-gameover" class="screen">
+            <h2 id="end-title">Конец пути</h2>
+            <img id="end-img" class="intro-banner" src="img/bg_sochi.jpg" alt=""
+                 onload="this.style.display='block';"
+                 onerror="if(this.src.endsWith('.jpg')){this.src=this.src.replace('.jpg','.png');}else{this.style.display='none';}">
+            <div class="card">
+                <p id="end-desc" style="line-height: 1.5; font-size: 14px;">Текст</p>
+            </div>
+            <button id="btn-restart" class="btn primary" style="margin-top: auto;">🔄 Начать новый рейс</button>
+        </section>
+    </div>
+
+    <audio id="snd-bgm" src="audio/bgm.mp3" loop></audio>
+    <audio id="snd-move" src="audio/move.mp3"></audio>
+    <audio id="snd-night" src="audio/night.mp3"></audio>
+
+    <script src="data.js"></script>
+    <script src="dialogues.js"></script>
+    <script src="expeditions.js"></script>
+    <script src="ui.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
