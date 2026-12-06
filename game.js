@@ -753,7 +753,7 @@ function finishDayNight(prefixNote) {
         document.getElementById('raid-desc').innerText = 'Вооруженная банда окружила состав в темноте.';
         document.getElementById('raid-pay').innerText = 'Откупиться (12л топлива) — 100%';
         const armorBonus = (state.upgrades.includes('armor_plates') ? 10 : 0) + (state.companions.includes('gleb') ? 15 : 0);
-        const chance = Math.min(95, (state.crew + state.weapons) * 16 + armorBonus);
+        const chance = Math.min(95, (state.crew + state.weapons) * 13 + armorBonus);
         document.getElementById('raid-fight-chance').innerText = chance + '%';
         openScreen('screen-raid');
     }
@@ -808,7 +808,7 @@ function updateExpCalc() {
     const sledBonus = (state.upgrades.includes('sleds') ? 8 : 0) + (state.companions.includes('gleb') ? 15 : 0);
     const buffBonus = (state.stationBuff === 'exp_up') ? 15 : 0;
     const dangerPen = getDangerPenalty(spot.danger);
-    const chance = cnt <= 0 ? 0 : Math.max(10, Math.min(95, 32 + cnt * 16 + wBonus + sledBonus + buffBonus + dangerPen));
+    const chance = cnt <= 0 ? 0 : Math.max(10, Math.min(95, 25 + cnt * 16 + wBonus + sledBonus + buffBonus + dangerPen));
     document.getElementById('exp-chance').innerText = chance + '%';
 }
 
@@ -842,7 +842,7 @@ function startExpedition() {
     const sledBonus = (state.upgrades.includes('sleds') ? 8 : 0) + (state.companions.includes('gleb') ? 15 : 0);
     const buffBonus = (state.stationBuff === 'exp_up') ? 15 : 0;
     const dangerPen = getDangerPenalty(spot.danger);
-    const chance = Math.max(10, Math.min(95, 32 + cnt * 16 + wBonus + sledBonus + buffBonus + dangerPen));
+    const chance = Math.max(10, Math.min(95, 25 + cnt * 16 + wBonus + sledBonus + buffBonus + dangerPen));
 
     state.crewBusyToday += cnt;
 
@@ -957,7 +957,7 @@ chBox.appendChild(btn);
 function resolveRaid(choice) {
 openScreen('screen-train');
 const armorBonus = (state.upgrades.includes('armor_plates') ? 10 : 0) + (state.companions.includes('gleb') ? 15 : 0);
-const chance = Math.min(95, (state.crew + state.weapons) * 16 + armorBonus);
+const chance = Math.min(95, (state.crew + state.weapons) * 13 + armorBonus);
 const lossMult = state.upgrades.includes('stash') ? 0.5 : 1;
 if (choice === 'pay') {
 if (state.resources.fuel >= 12) { state.resources.fuel -= 12; logEvent('Откупились 12л топлива.'); }
@@ -1073,7 +1073,7 @@ let eventMsg = (travelPrefix || '') + 'Прибыли на станцию: ' + n
 if ((!state.alienAttackHappened && state.stationIndex === 3) || Math.random() < 0.10) {
 state.alienAttackHappened = true;
 const lightBonus = (state.upgrades.includes('spotlight') ? 12 : 0) + (state.companions.includes('arkadiy') ? 15 : 0);
-const defChance = Math.min(90, (state.crew + state.weapons) * 16 + lightBonus);
+const defChance = Math.min(90, (state.crew + state.weapons) * 13 + lightBonus);
 if (Math.random() * 100 > defChance && state.crew > 1) {
 state.crew--;
 state.weapons = Math.min(state.weapons, state.crew);
