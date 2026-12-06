@@ -34,8 +34,14 @@ jobs:
       - name: Install Capacitor & Build APK
         run: |
           npm install
+          npm install -D @capacitor/assets
           npx cap init "Полярный экспресс" "ru.polar.express" --web-dir=www
           npx cap add android
+          if [ -f "icon.png" ]; then
+            mkdir -p assets
+            cp icon.png assets/icon.png
+            npx capacitor-assets generate --android
+          fi
           cd android && chmod +x gradlew && ./gradlew assembleDebug
 
       - name: Upload APK artifact
