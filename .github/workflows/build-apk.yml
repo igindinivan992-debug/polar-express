@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Release for RuStore
 
 on:
   push:
@@ -31,7 +31,7 @@ jobs:
           cp -rf img www/ 2>/dev/null || true
           cp -rf audio www/ 2>/dev/null || true
 
-      - name: Install Capacitor & Build APK
+      - name: Install Capacitor & Generate Icons
         run: |
           npm install
           npm install -D @capacitor/assets
@@ -42,10 +42,36 @@ jobs:
             cp icon.png assets/icon.png
             npx capacitor-assets generate --android
           fi
-          cd android && chmod +x gradlew && ./gradlew assembleDebug
 
-      - name: Upload APK artifact
+      - name: Generate Keystore & Build Signed Release
+        run: |
+          keytool -genkey -v -keystore android/app/release-key.keystore -alias polar_key -keyalg RSA -keysize 2048 -validity 10000 -storepass PolarExpress2027 -keypass PolarExpress2027 -dname "CN=PolarExpress, OU=GameDev, O=Indie, L=Samara, S=Samara, C=RU"
+          cat << 'EOF' >> android/app/build.gradle
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file('release-key.keystore')
+                      storePassword 'PolarExpress2027'
+                      keyAlias 'polar_key'
+                      keyPassword 'PolarExpress2027'
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                  }
+              }
+          }
+          EOF
+          cd android && chmod +x gradlew && ./gradlew assembleRelease bundleRelease
+
+      - name: Upload Release Artifacts & Keystore
         uses: actions/upload-artifact@v4
         with:
-          name: Polar-Express-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Polar-Express-RuStore-Release
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/release-key.keystore
